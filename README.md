@@ -10,6 +10,8 @@ assets/img/
   before-2.jpg  after-2.jpg   кейс 2 (фейд: два ракурси)
   before-3.jpg  after-3.jpg   кейс 3 (лінія: спереду / ззаду)
   work-1.jpg … work-4.jpg     картки послуг і галерея робіт
+  valentina-work-01.jpg … valentina-work-11.jpg   нові роботи Валентини (галерея)
+  placeholder.svg             заглушка, якщо фото відсутнє
 ```
 
 Запуск: Live Server у VS Code (`Go Live`) або GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).

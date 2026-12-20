@@ -44,7 +44,7 @@ new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();if(RM)
 
 /* today */
 const d=new Date(),h=d.getHours()+d.getMinutes()/60;
-$('#today').textContent=h>=9&&h<18?'Зараз відчинено. Працюємо до 18:00.':'Зараз зачинено. Відчиняємося щодня о 9:00.';
+$('#today').textContent=h>=10&&h<19?'Зараз відчинено. Працюємо до 19:00.':'Зараз зачинено. Відчиняємося щодня о 10:00.';
 
 /* mobile menu and section transitions */
 const bg=$('#bg'),mn=$('#menu'),mainEl=$('main');
@@ -56,15 +56,25 @@ addEventListener('resize',()=>{if(innerWidth>=860)closeMenu()});
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{closeMenu()}));
 
 /* gallery lightbox */
-const lb=$('#lb'),lbi=$('#lbi');
-$$('.gi').forEach(b=>b.addEventListener('click',()=>{lbi.src=b.dataset.src;lbi.alt=b.querySelector('img').alt;lb.showModal()}));
+const lb=$('#lb'),lbi=$('#lbi'),items=$$('.gi');let li=0;
+function openLb(i){li=(i+items.length)%items.length;const b=items[li];lbi.src=b.dataset.src;lbi.alt=b.querySelector('img').alt;if(!lb.open)lb.showModal()}
+items.forEach((b,i)=>b.addEventListener('click',()=>openLb(i)));
+$('#lbp').onclick=()=>openLb(li-1);$('#lbn').onclick=()=>openLb(li+1);
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(li-1);if(e.key==='ArrowRight')openLb(li+1)});
 $('#lbx').onclick=()=>lb.close();
+/* «Показати всі / Згорнути»: один обробник, стан береться з класу .collapsed */
+const gal=$('#gal'),more=$('#more');
+function setGal(open){gal.classList.toggle('collapsed',!open);more.setAttribute('aria-expanded',open);more.textContent=open?'Згорнути':`Показати всі роботи (${items.length})`}
+more.addEventListener('click',()=>{
+if(gal.classList.contains('collapsed')){setGal(true)}
+else{setGal(false);$('.gal-head').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}});
+setGal(false);
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 /* booking */
 const dlg=$('#dlg'),tm=$('#tm'),dt=$('#dt1');let dy=0;
 dlg.addEventListener('close',()=>{if(Math.abs(scrollY-dy)>2)scrollTo({top:dy,behavior:'instant'})});
-for(let m=540;m<=1050;m+=30){const o=document.createElement('option');o.textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');tm.append(o)}
+for(let m=600;m<=1110;m+=30){const o=document.createElement('option');o.textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');tm.append(o)}
 const iso=x=>new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 dt.min=dt.value=iso(d);
 $$('[data-book]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.svc)$('#svc').value=[...$('#svc').options].find(o=>o.text===b.dataset.svc)?.text||$('#svc').value;$('#fm').hidden=false;$('#ok').hidden=true;closeMenu();dy=scrollY;dlg.showModal()}));
@@ -83,7 +93,7 @@ const sb=$('#sb');sb.disabled=true;sb.textContent='Надсилаємо…';
 const [y,m,dd]=dt.value.split('-'),data={service:$('#svc').value,date:`${dd}.${m}.${y}`,time:tm.value,name:n,contact:c};
 let ok=false;try{ok=await sendRequest(data)}catch(_){}
 sb.disabled=false;sb.textContent='Надіслати заявку';
-if(!ok){$('#e3').textContent='Не вдалося надіслати. Зателефонуйте: 066 750 54 63';return}
+if(!ok){$('#e3').textContent='Не вдалося надіслати. Зателефонуйте: +380 66 750 54 63';return}
 $('#s1').textContent=data.service;$('#s2').textContent=`${data.date}, ${data.time}`;$('#s3').textContent=`${n} · ${c}`;
 $('#fm').hidden=true;$('#ok').hidden=false;$('#f').reset();dt.value=iso(new Date());
 dlg.scrollTop=0;$('#ok').focus({preventScroll:true})});

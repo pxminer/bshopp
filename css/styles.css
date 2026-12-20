@@ -936,3 +936,17 @@ dialog{overscroll-behavior:contain}
 @media(min-width:420px){.okb{grid-template-columns:1fr 1fr}}
 
 .ok h3{padding:0}
+
+/* Галерея: згорнутий стан показує перші 6, решта розкривається кнопкою */
+.gallery.collapsed .gi:nth-child(n+7){display:none}
+.more-wrap{display:flex;justify-content:center;margin-top:26px}
+.more-wrap .btn{min-width:min(100%,320px)}
+/* Лайтбокс: навігація та підпис */
+#lb{overflow:hidden}
+#lb img{max-height:calc(100dvh - 24px - 44px)}
+#lbc{margin:0;padding:12px 16px;color:var(--cream);font-size:.85rem;text-align:center}
+.lbn{position:absolute;top:calc(50% - 22px);z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,253,248,.92);font:500 1.7rem/1 var(--serif);cursor:pointer;transition:transform .2s}
+.lbn:active{transform:scale(.92)}
+.lbn.prev{left:10px}.lbn.next{right:10px}
+
+.gallery:not(.collapsed) .gi:nth-child(n+7){animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
