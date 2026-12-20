@@ -5,12 +5,11 @@ index.html
 css/styles.css
 js/main.js
 assets/img/
-  hero-poster.jpg      головне фото в hero
-  barber-valentina.jpg портрет майстрині
+  valentina-master.jpg портрет Валентини в hero (права картка)
   before-1.jpg  after-1.jpg   кейс 1 (борода: до / після)
   before-2.jpg  after-2.jpg   кейс 2 (фейд: два ракурси)
   before-3.jpg  after-3.jpg   кейс 3 (лінія: спереду / ззаду)
-  work-1.jpg … work-4.jpg     картки послуг
+  work-1.jpg … work-4.jpg     картки послуг і галерея робіт
 ```
 
 Запуск: Live Server у VS Code (`Go Live`) або GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).

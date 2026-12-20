@@ -46,6 +46,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 addEventListener('resize',()=>{if(innerWidth>=860)closeMenu()});
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{closeMenu()}));
 
+/* gallery lightbox */
+const lb=$('#lb'),lbi=$('#lbi');
+$$('.gi').forEach(b=>b.addEventListener('click',()=>{lbi.src=b.dataset.src;lbi.alt=b.querySelector('img').alt;lb.showModal()}));
+$('#lbx').onclick=()=>lb.close();
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+
 /* booking */
 const dlg=$('#dlg'),tm=$('#tm'),dt=$('#dt1');
 for(let m=540;m<=1050;m+=30){const o=document.createElement('option');o.textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');tm.append(o)}
