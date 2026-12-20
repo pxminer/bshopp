@@ -17,21 +17,30 @@ const cases=[
 {t:'Перетворення з бородою',a:'before-1',b:'after-1',la:'До',lb:'Після',n:'Стрижка й борода до візиту та після: охайний фейд і рівний контур бороди.'},
 {t:'Фейд з двох ракурсів',a:'before-2',b:'after-2',la:'Укладка',lb:'Профіль',n:'Той самий образ: укладка зверху та плавний перехід фейду збоку.'},
 {t:'Чиста крайова лінія',a:'before-3',b:'after-3',la:'Спереду',lb:'Ззаду',n:'Чітка лінія скронь і потилиці, видно з обох боків.'}];
-const grid=$('.cmpgrid'),cmp=$('#cmp'),hd=$('#hd'),imA=$('#imA'),imB=$('#imB');let pos=50,ci=-1;
-const setPos=p=>{pos=Math.max(0,Math.min(100,p));cmp.style.setProperty('--pos',pos+'%');hd.setAttribute('aria-valuenow',Math.round(pos))};
+const grid=$('.cmpgrid'),cmp=$('#cmp'),hd=$('#hd'),imA=$('#imA'),imB=$('#imB');let pos=50,ci=-1,tok=0,hint=false;
+const KN=27; /* половина ручки + запас, px: ручка не виходить за контейнер */
+const setPos=p=>{const w=cmp.clientWidth||1;pos=Math.max(0,Math.min(100,p));const x=pos/100*w,kx=Math.min(Math.max(x,KN),w-KN)-x;
+cmp.style.setProperty('--pos',pos+'%');cmp.style.setProperty('--kx',kx+'px');hd.setAttribute('aria-valuenow',Math.round(pos))};
 const mv=e=>{const r=cmp.getBoundingClientRect();setPos((e.clientX-r.left)/r.width*100)};
-cmp.addEventListener('pointerdown',e=>{cmp.setPointerCapture(e.pointerId);cmp.classList.add('drag');mv(e)});
+cmp.addEventListener('pointerdown',e=>{hint=false;cmp.setPointerCapture(e.pointerId);cmp.classList.add('drag');mv(e)});
 cmp.addEventListener('pointermove',e=>{if(cmp.hasPointerCapture(e.pointerId))mv(e)});
 ['pointerup','pointercancel'].forEach(n=>cmp.addEventListener(n,()=>cmp.classList.remove('drag')));
 hd.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')setPos(pos-5);if(e.key==='ArrowRight')setPos(pos+5)});
+new ResizeObserver(()=>setPos(pos)).observe(cmp);
 const tabs=$('#tabs');
-cases.forEach((c,i)=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=c.t;b.onclick=()=>{show(i)};tabs.append(b)});
-function show(i){if(i===ci)return;ci=i;const c=cases[i];cmp.classList.add('swap');grid.classList.add('sw');
-setTimeout(()=>{imA.src=IMG(c.a);imB.src=IMG(c.b);$('#tA').textContent=c.la;$('#tB').textContent=c.lb;$('#ct').textContent=c.t;$('#cnote').textContent=c.n;setPos(50);cmp.classList.remove('swap');grid.classList.remove('sw')},ci?200:0);
-$$('.tab').forEach((t,k)=>t.setAttribute('aria-selected',k===i))}
+cases.forEach((c,i)=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=c.t;b.onclick=()=>show(i);tabs.append(b)});
+const load=u=>{const i=new Image();i.src=u;return i.decode?i.decode().catch(()=>{}):new Promise(r=>{i.onload=i.onerror=r})};
+/* Перемикання кейсу: спершу завантажуємо й декодуємо обидва фото, потім одним кроком міняємо шари, підписи й позицію (50%) */
+async function show(i){if(i===ci)return;const first=ci<0;ci=i;hint=false;const c=cases[i],t=++tok;
+$$('.tab').forEach((x,k)=>x.setAttribute('aria-selected',k===i));
+if(!first)grid.classList.add('sw');
+await Promise.all([load(IMG(c.a)),load(IMG(c.b))]);
+if(t!==tok)return;
+imA.src=IMG(c.a);imB.src=IMG(c.b);$('#tA').textContent=c.la;$('#tB').textContent=c.lb;$('#ct').textContent=c.t;$('#cnote').textContent=c.n;setPos(50);
+requestAnimationFrame(()=>grid.classList.remove('sw'))}
 cases.forEach(c=>[c.a,c.b].forEach(n=>{new Image().src=IMG(n)}));
 show(0);
-new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();if(RM)return;let t0=performance.now();(function a(t){const k=(t-t0)/1800;if(k>=1)return setPos(50);setPos(50+Math.sin(k*Math.PI*2)*22);requestAnimationFrame(a)})(t0)}},{threshold:.6}).observe(cmp);
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();if(RM)return;hint=true;const t0=performance.now();(function a(t){if(!hint)return;const k=(t-t0)/1800;if(k>=1){hint=false;return setPos(50)}setPos(50+Math.sin(k*Math.PI*2)*22);requestAnimationFrame(a)})(t0)}},{threshold:.6}).observe(cmp);
 
 /* today */
 const d=new Date(),h=d.getHours()+d.getMinutes()/60;
@@ -53,11 +62,12 @@ $('#lbx').onclick=()=>lb.close();
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 /* booking */
-const dlg=$('#dlg'),tm=$('#tm'),dt=$('#dt1');
+const dlg=$('#dlg'),tm=$('#tm'),dt=$('#dt1');let dy=0;
+dlg.addEventListener('close',()=>{if(Math.abs(scrollY-dy)>2)scrollTo({top:dy,behavior:'instant'})});
 for(let m=540;m<=1050;m+=30){const o=document.createElement('option');o.textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');tm.append(o)}
 const iso=x=>new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 dt.min=dt.value=iso(d);
-$$('[data-book]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.svc)$('#svc').value=[...$('#svc').options].find(o=>o.text===b.dataset.svc)?.text||$('#svc').value;$('#fm').hidden=false;$('#ok').hidden=true;closeMenu();dlg.showModal()}));
+$$('[data-book]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.svc)$('#svc').value=[...$('#svc').options].find(o=>o.text===b.dataset.svc)?.text||$('#svc').value;$('#fm').hidden=false;$('#ok').hidden=true;closeMenu();dy=scrollY;dlg.showModal()}));
 $('#dx').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 /* Відправка заявки: підключіть тут fetch до бекенду або Telegram-бота (повертає true/false). */

@@ -377,13 +377,10 @@ nav a:hover {
   height:100%;
   object-fit:cover;
   pointer-events:none;
-  transition:opacity .35s
+  transition:none
 }
 #cmp .top {
   clip-path:inset(0 calc(100% - var(--pos)) 0 0)
-}
-#cmp.swap img {
-  opacity:0
 }
 .tag {
   position:absolute;
@@ -413,7 +410,7 @@ nav a:hover {
 #hd i {
   position:absolute;
   top:50%;
-  left:50%;
+  left:calc(50% + var(--kx,0px));
   width:46px;
   height:46px;
   margin:-23px;
