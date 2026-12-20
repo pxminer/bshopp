@@ -946,11 +946,19 @@ dialog{overscroll-behavior:contain}
 .lbn.prev{left:10px}.lbn.next{right:10px}
 
 
-/* Сітка робіт без порожніх слотів: базова сітка 4 (телефон) / 6 (десктоп) колонок, картка займає 2.
-   JS (balanceGal) розтягує останню картку на весь ряд (w1) або дві останні на пів ряду (w2). */
+/* Сітка робіт: базова сітка 4 (телефон) / 6 (десктоп) колонок, картка займає 2.
+   Останній ряд добирається чистим CSS (без JS і без порожніх слотів). */
 .gallery{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(min-width:760px){.gallery{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .gi{grid-column:span 2}
-.gi.w1{grid-column:1/-1;aspect-ratio:1/1}
-.gi.w1 img,.gi.w2 img{object-position:center 35%}
-@media(min-width:760px){.gi.w1{aspect-ratio:16/9}.gi.w2{grid-column:span 3;aspect-ratio:1/1}}
+@media(max-width:759px){
+.gi:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:4/3}
+.gi:last-child:nth-child(odd) img{object-position:center 58%}}
+@media(min-width:760px){
+.gi:last-child:nth-child(3n+1){grid-column:1/-1;aspect-ratio:16/9}
+.gi:last-child:nth-child(3n+2),.gi:nth-last-child(2):nth-child(3n+1){grid-column:span 3;aspect-ratio:1/1}
+.gi:last-child:nth-child(3n+1) img,.gi:last-child:nth-child(3n+2) img,.gi:nth-last-child(2):nth-child(3n+1) img{object-position:center 35%}}
+/* менше порожнього місця між галереєю та «Чотири послуги» */
+#works{padding-bottom:8px}
+#services{padding-top:48px}
+@media(min-width:760px){#works{padding-bottom:16px}#services{padding-top:56px}}

@@ -62,14 +62,6 @@ items.forEach((b,i)=>b.addEventListener('click',()=>openLb(i)));
 $('#lbp').onclick=()=>openLb(li-1);$('#lbn').onclick=()=>openLb(li+1);
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(li-1);if(e.key==='ArrowRight')openLb(li+1)});
 $('#lbx').onclick=()=>lb.close();
-/* Сітка робіт: усі фото одразу; останній ряд добирається без порожніх слотів */
-const gal=$('#gal'),mqGal=matchMedia('(min-width:760px)');
-function balanceGal(){
-const its=$$('#gal .gi'),cols=mqGal.matches?3:2,rem=its.length%cols;
-its.forEach(e=>e.classList.remove('w1','w2'));
-if(rem===1)its[its.length-1].classList.add('w1');
-if(rem===2&&cols===3)its.slice(-2).forEach(e=>e.classList.add('w2'))}
-balanceGal();mqGal.addEventListener('change',balanceGal);
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 /* booking */
