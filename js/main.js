@@ -60,13 +60,25 @@ dt.min=dt.value=iso(d);
 $$('[data-book]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.svc)$('#svc').value=[...$('#svc').options].find(o=>o.text===b.dataset.svc)?.text||$('#svc').value;$('#fm').hidden=false;$('#ok').hidden=true;closeMenu();dlg.showModal()}));
 $('#dx').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-$('#f').addEventListener('submit',e=>{e.preventDefault();
+/* Відправка заявки: підключіть тут fetch до бекенду або Telegram-бота (повертає true/false). */
+async function sendRequest(data){return true}
+$('#f').addEventListener('submit',async e=>{e.preventDefault();
 const n=$('#nm').value.trim(),c=$('#ct1').value.trim();let bad=0;
+$('#e3').textContent='';
 $('#e1').textContent=n.length<2?(bad=1,'Вкажіть ім’я'):'';
 const dig=c.replace(/\D/g,'');
 $('#e2').textContent=!(dig.length>=9||/^@?[\w.]{4,}$/.test(c))?(bad=1,'Вкажіть телефон або @нік у месенджері'):'';
-if(bad)return;
-const [y,m,dd]=dt.value.split('-');
-$('#okt').textContent=`${n}, чекаємо вас: ${$('#svc').value}, ${dd}.${m}.${y} о ${tm.value}. Майстриня підтвердить запис за контактом ${c}.`;
-$('#fm').hidden=true;$('#ok').hidden=false;$('#f').reset();dt.value=iso(new Date())});
+if(bad){($('#e1').textContent?$('#nm'):$('#ct1')).focus();return}
+const sb=$('#sb');sb.disabled=true;sb.textContent='Надсилаємо…';
+const [y,m,dd]=dt.value.split('-'),data={service:$('#svc').value,date:`${dd}.${m}.${y}`,time:tm.value,name:n,contact:c};
+let ok=false;try{ok=await sendRequest(data)}catch(_){}
+sb.disabled=false;sb.textContent='Надіслати заявку';
+if(!ok){$('#e3').textContent='Не вдалося надіслати. Зателефонуйте: 066 750 54 63';return}
+$('#s1').textContent=data.service;$('#s2').textContent=`${data.date}, ${data.time}`;$('#s3').textContent=`${n} · ${c}`;
+$('#fm').hidden=true;$('#ok').hidden=false;$('#f').reset();dt.value=iso(new Date());
+dlg.scrollTop=0;$('#ok').focus({preventScroll:true})});
+$('#okc').onclick=()=>dlg.close();
+[['#nm','#e1'],['#ct1','#e2']].forEach(([i,e])=>$(i).addEventListener('input',()=>{$(e).textContent='';$('#e3').textContent=''}));
+/* на телефоні при відкритій клавіатурі поле лишається у видимій зоні */
+$$('#f input,#f select').forEach(el=>el.addEventListener('focus',()=>setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),300)));
 })();
